@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; script-src 'self'; frame-ancestors 'none';" />
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta http-equiv="X-Frame-Options" content="DENY" />
+  <meta name="description" content="Track your daily calorie intake with this elegant, easy-to-use calorie tracker. Set goals, log meals, and visualize your progress." />
+  <title>CalorieFlow — Smart Calorie Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Top Navigation -->
+  <header class="app-header" id="app-header">
+    <div class="header-content">
+      <div class="logo">
+        <span class="logo-icon">🔥</span>
+        <span class="logo-text">CalorieFlow</span>
+      </div>
+      <nav class="header-nav">
+        <button class="nav-btn active" id="nav-dashboard" data-view="dashboard">Dashboard</button>
+        <button class="nav-btn" id="nav-history" data-view="history">History</button>
+        <button class="nav-btn" id="nav-settings" data-view="settings">Settings</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="app-main" id="app-main">
+
+    <!-- ==================== DASHBOARD VIEW ==================== -->
+    <section class="view active" id="view-dashboard">
+
+      <!-- Calorie Ring + Summary -->
+      <div class="dashboard-hero">
+        <div class="calorie-ring-container">
+          <svg class="calorie-ring" viewBox="0 0 200 200" id="calorie-ring-svg">
+            <circle class="ring-bg" cx="100" cy="100" r="88" />
+            <circle class="ring-progress" cx="100" cy="100" r="88" id="ring-progress" />
+          </svg>
+          <div class="ring-center">
+            <span class="ring-remaining" id="ring-remaining">0</span>
+            <span class="ring-label">remaining</span>
+          </div>
+        </div>
+
+        <div class="macro-cards">
+          <div class="macro-card consumed">
+            <div class="macro-icon">🍽️</div>
+            <div class="macro-info">
+              <span class="macro-value" id="total-consumed">0</span>
+              <span class="macro-label">Consumed</span>
+            </div>
+          </div>
+          <div class="macro-card goal">
+            <div class="macro-icon">🎯</div>
+            <div class="macro-info">
+              <span class="macro-value" id="daily-goal-display">2000</span>
+              <span class="macro-label">Goal</span>
+            </div>
+          </div>
+          <div class="macro-card burned">
+            <div class="macro-icon">💪</div>
+            <div class="macro-info">
+              <span class="macro-value" id="total-burned">0</span>
+              <span class="macro-label">Burned</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Nutrient Breakdown -->
+      <div class="nutrient-section">
+        <h2 class="section-title">Nutrients</h2>
+        <div class="nutrient-bars">
+          <div class="nutrient-bar-item">
+            <div class="nutrient-bar-header">
+              <span class="nutrient-name">Protein</span>
+              <span class="nutrient-amount" id="nutrient-protein">0g</span>
+            </div>
+            <div class="nutrient-bar-track">
+              <div class="nutrient-bar-fill protein" id="bar-protein" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="nutrient-bar-item">
+            <div class="nutrient-bar-header">
+              <span class="nutrient-name">Carbs</span>
+              <span class="nutrient-amount" id="nutrient-carbs">0g</span>
+            </div>
+            <div class="nutrient-bar-track">
+              <div class="nutrient-bar-fill carbs" id="bar-carbs" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="nutrient-bar-item">
+            <div class="nutrient-bar-header">
+              <span class="nutrient-name">Fat</span>
+              <span class="nutrient-amount" id="nutrient-fat">0g</span>
+            </div>
+            <div class="nutrient-bar-track">
+              <div class="nutrient-bar-fill fat" id="bar-fat" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Meal Log Section -->
+      <div class="meals-section">
+        <div class="meals-header">
+          <h2 class="section-title">Today's Meals</h2>
+          <button class="add-btn" id="open-add-modal">
+            <span class="add-btn-icon">+</span>
+            <span>Add Entry</span>
+          </button>
+        </div>
+
+        <div class="meal-categories" id="meal-categories">
+          <button class="meal-tab active" data-category="all">All</button>
+          <button class="meal-tab" data-category="breakfast">Breakfast</button>
+          <button class="meal-tab" data-category="lunch">Lunch</button>
+          <button class="meal-tab" data-category="dinner">Dinner</button>
+          <button class="meal-tab" data-category="snack">Snack</button>
+          <button class="meal-tab" data-category="exercise">Exercise</button>
+        </div>
+
+        <div class="meal-list" id="meal-list">
+          <!-- Dynamically populated -->
+        </div>
+
+        <div class="empty-state" id="empty-state">
+          <div class="empty-icon">🥗</div>
+          <p class="empty-text">No entries yet today</p>
+          <p class="empty-subtext">Tap "Add Entry" to start tracking</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== HISTORY VIEW ==================== -->
+    <section class="view" id="view-history">
+      <div class="history-header-section">
+        <h2 class="section-title">Weekly Overview</h2>
+        <div class="week-nav">
+          <button class="week-nav-btn" id="prev-week">‹</button>
+          <span class="week-label" id="week-label">This Week</span>
+          <button class="week-nav-btn" id="next-week">›</button>
+        </div>
+      </div>
+
+      <div class="chart-container" id="chart-container">
+        <div class="chart-bars" id="chart-bars">
+          <!-- 7 bars rendered by JS -->
+        </div>
+        <div class="chart-labels" id="chart-labels">
+          <!-- 7 labels rendered by JS -->
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-value" id="stat-avg">0</span>
+          <span class="stat-label">Avg cal/day</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value" id="stat-highest">0</span>
+          <span class="stat-label">Highest</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value" id="stat-lowest">0</span>
+          <span class="stat-label">Lowest</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value" id="stat-streak">0</span>
+          <span class="stat-label">Day streak</span>
+        </div>
+      </div>
+
+      <div class="history-log" id="history-log">
+        <!-- Past day summaries -->
+      </div>
+    </section>
+
+    <!-- ==================== SETTINGS VIEW ==================== -->
+    <section class="view" id="view-settings">
+      <h2 class="section-title">Settings</h2>
+
+      <div class="settings-group">
+        <div class="setting-item">
+          <label class="setting-label" for="setting-goal">Daily Calorie Goal</label>
+          <input class="setting-input" type="number" id="setting-goal" min="500" max="10000" value="2000" />
+        </div>
+
+        <div class="setting-item">
+          <label class="setting-label" for="setting-protein-goal">Protein Goal (g)</label>
+          <input class="setting-input" type="number" id="setting-protein-goal" min="0" max="500" value="150" />
+        </div>
+
+        <div class="setting-item">
+          <label class="setting-label" for="setting-carbs-goal">Carbs Goal (g)</label>
+          <input class="setting-input" type="number" id="setting-carbs-goal" min="0" max="800" value="250" />
+        </div>
+
+        <div class="setting-item">
+          <label class="setting-label" for="setting-fat-goal">Fat Goal (g)</label>
+          <input class="setting-input" type="number" id="setting-fat-goal" min="0" max="300" value="65" />
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <h3 class="settings-group-title">Data Management</h3>
+        <div class="setting-item">
+          <span class="setting-label">Export Data</span>
+          <button class="setting-btn" id="btn-export">Export JSON</button>
+        </div>
+        <div class="setting-item">
+          <span class="setting-label">Clear All Data</span>
+          <button class="setting-btn danger" id="btn-clear-data">Clear Data</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== ADD/EDIT MODAL ==================== -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal" id="add-modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-title">Add Entry</h3>
+        <button class="modal-close" id="modal-close">✕</button>
+      </div>
+
+      <form class="modal-form" id="entry-form">
+        <div class="form-group">
+          <label class="form-label" for="entry-name">Name</label>
+          <input class="form-input" type="text" id="entry-name" placeholder="e.g. Grilled Chicken" required maxlength="100" />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="entry-calories">Calories</label>
+            <input class="form-input" type="number" id="entry-calories" placeholder="0" required min="0" max="50000" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="entry-category">Category</label>
+            <select class="form-input" id="entry-category">
+              <option value="breakfast">Breakfast</option>
+              <option value="lunch">Lunch</option>
+              <option value="dinner">Dinner</option>
+              <option value="snack">Snack</option>
+              <option value="exercise">Exercise</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="entry-protein">Protein (g)</label>
+            <input class="form-input" type="number" id="entry-protein" placeholder="0" min="0" max="1000" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="entry-carbs">Carbs (g)</label>
+            <input class="form-input" type="number" id="entry-carbs" placeholder="0" min="0" max="1000" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="entry-fat">Fat (g)</label>
+            <input class="form-input" type="number" id="entry-fat" placeholder="0" min="0" max="1000" />
+          </div>
+        </div>
+
+        <button class="form-submit" type="submit" id="form-submit-btn">Add Entry</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== CONFIRM MODAL ==================== -->
+  <div class="modal-overlay" id="confirm-overlay">
+    <div class="modal confirm-modal" id="confirm-modal">
+      <div class="confirm-icon" id="confirm-icon">⚠️</div>
+      <h3 class="confirm-title" id="confirm-title">Are you sure?</h3>
+      <p class="confirm-message" id="confirm-message">This action cannot be undone.</p>
+      <div class="confirm-actions">
+        <button class="confirm-btn cancel" id="confirm-cancel">Cancel</button>
+        <button class="confirm-btn danger" id="confirm-ok">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
